@@ -5,12 +5,13 @@ import {
   computeStormApys,
   CYCLE_SECONDS,
   fetchOnchainYields,
+  pickApy,
   isSendableKey,
   LSTS,
   type LstSpec,
-  preferOnchain,
   realizedApy,
   reconcile,
+  preferOnchain,
   STORM_VAULTS,
   STORM_WINDOW_SECONDS,
   type StormVaultSpec,
@@ -110,6 +111,7 @@ Deno.test("every LST row reads GRAM (token) and keeps the label of the row it re
       "Bemo GRAM (stTON)",
       "Bemo GRAM (bmTON)",
       "TON Whales GRAM (wsTON)",
+      "Telegram Money Staking GRAM (stGram)",
     ],
   );
 });
@@ -706,4 +708,17 @@ Deno.test("on-chain rows replace fallback rows by address or by ticker in either
   // Without a GRAM price the on-chain row keeps the replaced row's TVL
   const tonstakers = merged.find((y) => y.source === "Tonstakers")!;
   assertEquals([tonstakers.tvlUsd, tonstakers.tvlHidden], [153_800_000, false]);
+});
+
+Deno.test("Telegram's pool shows its 5-cycle value: one cycle of a two-loan pool catches repayments in steps", () => {
+  const telegram = LSTS.find((s) => s.source === "Telegram Money Staking")!;
+  assertEquals(telegram.weekOnly, true);
+  assertEquals(telegram.address, "EQCPzr5yEMsRQXs4NJv9rOKPcTuhFHnnRIPWEbyH_2uV8r3f");
+  // 2026-12-11: one cycle read 16.29%, above the pool's 16.25% ceiling; the week read 14.17%
+  assertEquals(pickApy(telegram, 16.29, 14.17), { apy: 14.17, apy7d: 14.17 });
+  assertEquals(pickApy(telegram, null, 14.17), { apy: 14.17, apy7d: 14.17 });
+  assertEquals(pickApy(telegram, 16.29, null), null); // left to the fallback source
+  // Every other LST keeps the usual rule
+  const tonstakers = LSTS.find((s) => s.source === "Tonstakers")!;
+  assertEquals(pickApy(tonstakers, 12.09, 12.05), reconcile(12.09, 12.05));
 });

@@ -14,6 +14,13 @@ export const PROTOCOL_URLS: Record<string, string> = {
   "stakee": "https://t.me/StakeeBot/app",
   // Native staking pools and wsTON (the staking page links to both)
   "ton-whales": "https://tonwhales.com/staking",
+  // Telegram's own staking lives in the app's "Money" wallet. No link opens
+  // the staking screen itself; this one, the wallet's own link in TON's
+  // wallet list, opens Money's home screen, where the Gram Staking card is
+  // (Desktop 7.5+, Android 13.4.1+, iOS about 13.4+; checked 2026-12-11).
+  // Apps without Money treat it as an ordinary t.me link.
+  "telegram": "https://t.me/sendgrams",
+  "telegram_staking": "https://t.me/sendgrams",
   "torch_finance": "https://torchfinance.org/",
   
   // Lending Protocols (TMAs)
@@ -289,7 +296,7 @@ const TICKER_SPELLINGS: Readonly<Record<string, string>> = {
   TSTON: "tsTON",
   TSGRAM: "tsGRAM",
   STTON: "stTON",
-  STGRAM: "stGRAM",
+  STGRAM: "stGram", // Telegram's staked GRAM (the "Money" wallet) writes it this way
   HTON: "hTON",
   HGRAM: "hGRAM",
   BMTON: "bmTON",

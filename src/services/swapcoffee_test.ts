@@ -97,3 +97,16 @@ Deno.test("single tokens unrelated to GRAM stay out of the GRAM section", () => 
   const kept = filterCorrelatedPools(rows);
   assertEquals(kept.map((y) => `${y.source} ${y.asset}`), ["coffin GRAM", "coffin KTON", "coffin USDT", "Stakee GRAM"]);
 });
+
+Deno.test("Telegram's staking (the Money wallet) reads Telegram Money Staking GRAM (stGram) and keeps its pool address", () => {
+  const y = transformSwapCoffeePool({
+    ...pool({ tvl_usd: 9_208_490, apr: 15.9, lp_apr: 0, boost_apr: 0 }),
+    address: "EQCPzr5yEMsRQXs4NJv9rOKPcTuhFHnnRIPWEbyH_2uV8r3f",
+    protocol: "telegram_staking",
+    tokens: [token("GRAM"), token("stGram")],
+  })!;
+  assertEquals([y.source, y.asset, y.poolMeta], ["Telegram Money Staking", "GRAM", "stGram"]);
+  assertEquals(y.sourceUrl, "https://t.me/sendgrams"); // opens the Money wallet, where its staking is
+  assertEquals(y.poolAddress, "EQCPzr5yEMsRQXs4NJv9rOKPcTuhFHnnRIPWEbyH_2uV8r3f"); // the on-chain row replaces it by address
+  assertEquals(filterCorrelatedPools([y]).length, 1);
+});

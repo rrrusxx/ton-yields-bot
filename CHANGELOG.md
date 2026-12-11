@@ -5,6 +5,18 @@ All notable changes to TON Yields Bot will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-11
+
+### Added
+- Telegram's own staking (the "Money" wallet in the app, stGram) is read from its pool contract like the other liquid staking tokens, as "Telegram Money Staking GRAM (stGram)" (the owner's name for it), and links to https://t.me/sendgrams, the wallet's own link, which opens Money's home screen with its Gram Staking card (no link opens the staking screen itself). It used to come from Swap.coffee as "telegram_staking GRAM-stGRAM (stGRAM)" with its forward-looking 15.9% and no link. The row shows the 5-cycle realized APY (14.2% on 2026-12-11): the pool lends to only two validators, so its rate rises in big steps and a one-cycle window can catch a repayment too many (it read 16.29%, above the pool's 16.25% ceiling at 100% lent). The app shows 15.06%, the pool's loan rate as a simple yearly rate, reached only when all of the pool is lent; from 2 to 8 December up to 42% sat idle. The pool keeps no fee (Tonstakers keeps 16%).
+
+### Changed
+- Swap.coffee's `telegram_staking` provider shows as "Telegram Money Staking" with the same label, as the fallback when the contract cannot be read.
+- The ticker stGRAM is written "stGram", as Telegram writes its token.
+
+### Operations
+- The Monday card is off (repository variable `WEEKLY_CARD=off`, set on 2026-12-11, owner's choice): he deleted the cards from the channel.
+
 ## [1.8.1] - 2026-11-27
 
 ### Changed

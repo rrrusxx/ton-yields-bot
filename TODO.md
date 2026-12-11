@@ -5,10 +5,11 @@
 ## 🔥 Next
 
 - [ ] **Owner, after v1.7.0:** new channel description, the pinned "How we calculate" note (the button links to the pinned post), the welcome message, a release note (drafts prepared by the agent).
-- [ ] **Serverless prototype (serverless/, test bot):** waiting for access. Serverless is a beta with a waitlist; the owner asked for both bots on 2026-11-27. When BotFather lets him in: turn it on for @ton_yields_test_bot and log in to the CLI (serverless/README.md, Setup), then deploy, check `/yields` and a channel button in @ton_yields_test. Production next: a JSON feed of the daily snapshot (with the GitHub Pages page), Serverless on @ton_yields_bot, "GRAM only" / "Stables only" buttons under the daily post.
+- [ ] **Serverless prototype (serverless/, test bot):** waiting for access (still by invitation on 2026-12-11: Durov presented it on 2026-12-02 without a public launch). Serverless is a beta with a waitlist; the owner asked for both bots on 2026-11-27. Since 2026-12-08 it has cron schedules, so the daily post could move there too. When BotFather lets him in: turn it on for @ton_yields_test_bot and log in to the CLI (serverless/README.md, Setup), then deploy, check `/yields` and a channel button in @ton_yields_test. Production next: a JSON feed of the daily snapshot (with the GitHub Pages page), Serverless on @ton_yields_bot, "GRAM only" / "Stables only" buttons under the daily post.
 - [ ] **First rich post (2026-11-28, 08:00 UTC):** check the post in the app and the run log; the owner runs a poll about the new format after it (draft in the session of 2026-11-27) and decides from the results. Rich posts show as a stub on the channel's web page, so the stage 3 web page becomes the searchable copy.
 - [ ] **Growth stage 3:** a static "GRAM (TON) yields today" page on GitHub Pages, updated by the daily run (search and AI answers; also the web copy if the post goes rich), evening alerts on big moves, short explainers; drafts of the Monday card's X posts.
 - [ ] **Fallback LST rows keep the old label.** When an on-chain read fails, Swap.coffee's row stands in and reads "GRAM-tsTON (tsTON)" instead of "GRAM (tsTON)" (Tonstakers, Hipo, Bemo; `lstProtocols` in swapcoffee.ts lists only Storm, KTON and Stakee). "Since yesterday" already treats both as one pool by address.
+- [ ] **Telegram's pool (stGram) to watch:** it can lend at most 12M GRAM (two validators, 3M per loan) and held 12.25M on 2026-12-11, so new deposits will sit idle and lower the realized APY unless more validators join; one single-key wallet holds every admin role.
 - [ ] **Risk to check:** DefiLlama's llms.txt lists yields.llama.fi/pools (EVAA, Ethena and others come from it) as deprecated on the free host; find the replacement before it is switched off.
 - [ ] **Owner decision: a hacks feed.** api.llama.fi/hacks is free but not part of DefiLlama's documented free API (its terms limit such use) and lists hacks 4 to 5 days late (Affluent: 2026-10-16, listed on 10-20/21). Today the 🚨 flag stays the manual HACKED_PROTOCOLS list.
 
@@ -23,6 +24,8 @@
 - [ ] Tonco GRAM-USDT APR is an outlier (often above 100%; DefiLlama flags it): decide whether to mark it or use a longer average.
 
 ## ✅ Recently Completed
+
+- [x] **Telegram's staking on-chain** (v1.9.0, Dec 11, 2026): stGram from the app's "Money" wallet read from its pool contract (realized 14.2% over 5 cycles, 16.3% over the last cycle on Dec 11); the Monday card switched off (owner's choice)
 
 - [x] **Growth stage 2** (v1.8.0, Nov 27, 2026): "Since yesterday" block (from the second post after the release); Monday image card (1600x900, drawn in the run); rich message version tested in @ton_yields_test (off in production); grammY 1.45.1
 - [x] **Growth stage 1** (v1.7.0, Nov 27, 2026): TON Whales native staking (estimate) and wsTON (on-chain); Share and How-we-calculate buttons; footer time in the reader's time zone; "GRAM (<token>)" labels for every LST, v1/v2 and CL labels for DEX pools; ticker spelling; legend only for markers shown; Affluent removed

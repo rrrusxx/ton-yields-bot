@@ -1,6 +1,6 @@
 # TON Yields Bot on Telegram Serverless (prototype)
 
-The interactive part of TON Yields Bot, run by Telegram itself on [Telegram Serverless](https://core.telegram.org/bots/serverless): no server of our own. The daily post stays on GitHub Actions (Serverless has no scheduler). This folder is a prototype for the **test bot only** (@ton_yields_test_bot and @ton_yields_test).
+The interactive part of TON Yields Bot, run by Telegram itself on [Telegram Serverless](https://core.telegram.org/bots/serverless): no server of our own. The daily post stays on GitHub Actions for now (Serverless has had cron schedules only since 2026-12-08). This folder is a prototype for the **test bot only** (@ton_yields_test_bot and @ton_yields_test).
 
 ## What it does
 
@@ -27,7 +27,7 @@ Only `.js` files inside `tgcloud/` are deployed. After editing `widget/yields.ht
 
 ## Setup (once, by the owner)
 
-Serverless is a beta with a waitlist: until BotFather grants access, its Serverless screen says "You're on the waitlist" (both bots asked on 2026-11-27).
+Serverless is still by invitation (checked 2026-12-11): Durov presented it as free hosting at Blockchain Life on 2026-12-02 (about 50,000 testers), but no public launch has been announced, and Telegram staff wrote on 2026-12-04 that a bot without the Serverless section has not been let in yet. Until BotFather grants access, its Serverless screen says "You're on the waitlist" (both bots asked on 2026-11-27). Since the docs update of 2026-12-08 Serverless also has cron schedules, background tasks and key-value stores (CLI 0.3.0), so the daily post itself could move there later.
 
 1. In @BotFather: your test bot → **Serverless** → turn it on. This lets Telegram manage the bot's webhook from now on.
 2. In the same menu: **CLI Access** → **Access token**. It is a separate token from the bot's API token and looks like `app<id>:<secret>`. Never paste it into a chat, a file in the repository or a screenshot.
@@ -57,7 +57,7 @@ npx tgcloud webhook sync --drop-pending
 
 - **Widgets:** in production only in a private chat with the bot (groups, inline mode and forwards work on Telegram's test server only). At most 32 KB of HTML and 4 KB after zlib (ours: about 2.9 KB and 1.4 KB). No network inside the widget: it gets data only from the bot, as its state (up to 1,024 bytes) or as answers to its requests (up to 1,024 bytes, within 15 seconds). At most 5 requests per 5 seconds per user. Nothing scrolls inside a widget and its height stops at 600 px, so a tab shows at most 12 rows and counts the rest.
 - **Ephemeral replies:** within 15 seconds of the tap, shown only to that person, delivery not guaranteed; the callback query is always answered.
-- **Serverless:** plain JavaScript modules, no npm packages, SQLite and `fetch` (responses up to 30 MB). The platform owns the bot's webhook, so nothing else may poll this bot with `getUpdates` (the daily post only sends, which is fine). No scheduler. Price and quotas are not published on the official page; secondary sources say it is free during the launch period.
+- **Serverless:** plain JavaScript modules, no npm packages, SQLite and `fetch` (responses up to 30 MB). The platform owns the bot's webhook, so nothing else may poll this bot with `getUpdates` (the daily post only sends, which is fine). Cron schedules since 2026-12-08. Price and quotas are not published on the official page; secondary sources say it is free during the launch period.
 
 ## Production (not done yet)
 

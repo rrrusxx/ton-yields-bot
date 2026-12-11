@@ -101,6 +101,12 @@ export interface LstSpec extends ContractRead<RateSnapshot> {
   address: string;
   method: string;
   extract(stack: StackEntry[]): RateSnapshot;
+  /**
+   * Show the 5-cycle value as the APY and skip the one-cycle read: for a pool
+   * with only a few loans, repayments land in large steps, so one cycle can
+   * catch a repayment too many or too few.
+   */
+  weekOnly?: true;
 }
 
 function num(entry: StackEntry | undefined, label: string): bigint {
@@ -203,6 +209,19 @@ export const LSTS: LstSpec[] = [
     source: "TON Whales", asset: "GRAM", poolMeta: "wsTON", urlKey: "ton-whales",
     address: "EQB0SoxuGDx5qjVt0P_bPICFeWdFLBmVopHhjgfs0q-wsTON", method: "get_pool_status",
     extract: whalesLiquidPool,
+  },
+  {
+    // Since 2026-12-11. Telegram's own staking, in the "Money" wallet of the
+    // app (stGram, jetton EQBZpoyfKdk6MzJS3R9sb7y5rGvFrJdRR9isfWYsDzDUnc6l).
+    // A Tonstakers-style pool (the same 30-value layout) with a 0% fee; it
+    // opened on 2026-11-27. Realized 14.2% over the 5 cycles to 12-11, while
+    // the app shows a projected 15.06% and Swap.coffee 15.9%.
+    // It lends to only two validators (two loans a round), so its rate rises
+    // in big steps: the one-cycle window read 16.29% on 12-11, above the
+    // pool's 16.25% ceiling at 100% lent. The post shows the 5-cycle value.
+    source: "Telegram Money Staking", asset: "GRAM", poolMeta: "stGram", urlKey: "telegram",
+    address: "EQCPzr5yEMsRQXs4NJv9rOKPcTuhFHnnRIPWEbyH_2uV8r3f", method: "get_pool_full_data",
+    extract: liquidStakingPool, weekOnly: true,
   },
 ];
 
@@ -465,6 +484,15 @@ export function reconcile(
   return { apy: current, apy7d: week };
 }
 
+/**
+ * The APY and 7d value an LST shows: reconcile() for most, the 5-cycle value
+ * for a weekOnly pool (left to the fallback source when that read failed).
+ */
+export function pickApy(spec: Pick<LstSpec, "weekOnly">, current: number | null, week: number | null) {
+  if (!spec.weekOnly) return reconcile(current, week);
+  return week === null ? null : { apy: week, apy7d: week };
+}
+
 export interface OnchainLstResult {
   spec: LstSpec;
   /** The post's APY (normally the last cycle) */
@@ -534,9 +562,9 @@ export async function computeLstApys(specs: LstSpec[] = LSTS): Promise<OnchainLs
     }
     const nowTime = Date.now() / 1000;
     const rateNow = rateOf(now);
-    const current = await windowApy(spec, cycleAgo, rateNow, nowTime, "one-cycle");
+    const current = spec.weekOnly ? null : await windowApy(spec, cycleAgo, rateNow, nowTime, "one-cycle");
     const week = await windowApy(spec, weekAgo, rateNow, nowTime, "5-cycle");
-    const chosen = reconcile(current, week);
+    const chosen = pickApy(spec, current, week);
     if (!chosen) {
       console.warn(`  ↳ On-chain ${label}: no plausible reading, left to the fallback source`);
       continue;

@@ -33,6 +33,7 @@ const PROTOCOL_NAME_MAP: Record<string, string> = {
   "kton": "KTON",
   "hipo": "Hipo",
   "stakee": "Stakee",
+  "telegram_staking": "Telegram Money Staking", // owner's name for the row (2026-12-11)
   "torch_finance": "Torch Finance",
   "stonfi": "Ston.fi",
   "stonfi_v2": "Ston.fi",
@@ -145,7 +146,7 @@ function getAssetSymbol(pool: SwapCoffeePool): string {
   // KTON: ["GRAM", "KTON"] → show as "GRAM"
   // Stakee: ["GRAM", "STAKED"] → show as "GRAM"
   // Bemo: ["GRAM", "stTON"] or ["GRAM", "bmTON"] → already handled by getPoolMeta
-  const lstProtocols = ["storm_trade", "kton", "stakee"];
+  const lstProtocols = ["storm_trade", "kton", "stakee", "telegram_staking"];
   
   if (lstProtocols.includes(pool.protocol.toLowerCase())) {
     // For Storm Trade, find asset without "-SLP"
